@@ -1,4 +1,3 @@
-faire le git
+Plugin qui permet de générer des canvas.
 
-commencer le projet du math plug qui sera un plugin mc qui va mettre
-en scène quelques phénomènes mathématiques
+Ces canvas vont mettre en simulation des scènes avec du drawing etc ...
