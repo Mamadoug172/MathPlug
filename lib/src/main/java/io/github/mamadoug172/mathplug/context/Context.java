@@ -1,22 +1,14 @@
 package io.github.mamadoug172.mathplug.context;
 
-import io.github.mamadoug172.mamadoug172.pencil.Pencil;
-
 public abstract class Context{
 
-    private int x;
-    private int y;
-    private int width;
-    private int height;
-    private Pencil pencil;
+    private String type;
 
-    public Context(int x, int y, int width, int height, Pencil pencil){
-        this.x = x;
-        this.y = y;
-        this.width = width;
-        this.height = height;
-        this.pencil = pencil;
+    public Context(String type){
+        this.type = type;
     }
 
-    public abstract String getStr();
+    public String getStr(){
+        return this.type;
+    }
 }

@@ -1,6 +1,6 @@
 package io.github.mamadoug172.mathplug.pencil;
 
-import org.bukkit.block.BlockType.*;
+import org.bukkit.block.*;
 
 public class Pencil{
     
@@ -12,19 +12,23 @@ public class Pencil{
         this.thickness = thickness;
     }
 
-    public Pencil(int red, int green, int blue, int alpha, int thickness){
-        this(findBestSuitableBlock(red, green, blue, alpha), thickness);
-    }
-
-    public Pencil(int red, int green, int blue){
-        this(red, green, blue, 0);
-    }
-    
     public Pencil(){
-        this(0, 0, 0, 0);
+        this(BlockType.DIRT, 1);
     }
 
-    private static BlockType findBestSuitableBlock(int red, int green, int blue, int alpha){
-        return BlockType.DIRT;
+    public void setBlock(BlockType block){
+        this.block = block;
+    }
+
+    public void setThickness(int thickness){
+        this.thickness = thickness;
+    }
+
+    public BlockType getBlock(){
+        return this.block;
+    }
+
+    public int getThickness(){
+        return this.thickness;
     }
 }
