@@ -4,8 +4,13 @@ import org.bukkit.World;
 
 import io.github.mamadoug172.mathplug.context.*;
 import io.github.mamadoug172.mathplug.pencil.Pencil;
+import java.util.HashMap;
 
 public class Canvas{
+    
+    private static HashMap<String, Canvas> AllCanvas = new HashMap();
+
+    private String name;
 
     private int x;
     private int y;
@@ -18,26 +23,88 @@ public class Canvas{
     
     private Context context;
 
-    public Canvas(int x, int y, int z, int width, int height, World world){
+    public Canvas(String name, int x, int y, int z, int width, int height, World world){
+        this.name = name;
         this.x = x;
         this.y = y;
         this.width = width;
         this.height = height;
         this.world = world;
+
+        if (Canvas.isContaining(name)){
+            Canvas.destroyCanvas(name);
+        }
+
+        Canvas.AllCanvas.put(name, this);
+    }
+
+    public String getName(){
+        return this.name;
+    }
+
+    public int getX(){
+        return this.x;
+    }
+
+    public int getY(){
+        return this.y;
+    }
+
+    public int getZ(){
+        return this.z;
+    }
+
+    public int getWidth(){
+        return this.width;
+    }
+
+    public int getHeight(){
+        return this.height;
+    }
+
+    public World getWorld(){
+        return this.world;
     }
 
     public Context getContext(){
         return this.context;
     }
+
+    public void setContext(Context ctx){
+        this.context = ctx;
+    }
+
+    public static Context getContext(String name){
+        if (Canvas.isContaining(name)){
+            return Canvas.AllCanvas.get(name).getContext();
+        }
+        return null;
+    }
     
-    public Context createContext(String ctx){
+    public static Context createContext(String name, String ctx){
+
+        if (!Canvas.isContaining(name)){
+            return null;
+        }
+        
+        Canvas cvs = Canvas.AllCanvas.get(name);
+
         if (ctx.equalsIgnoreCase("2d")){
-            this.context = new Context2D(this.x, this.y, this.z, this.width, this.height, new Pencil(), this.world);
-            return this.context;
+            cvs.setContext(new Context2D(cvs.getX(), cvs.getY(), cvs.getZ(), cvs.getWidth(), cvs.getHeight(), new Pencil(), cvs.getWorld()));
+            return cvs.getContext();
         }else if (ctx.equalsIgnoreCase("3d"))
             return null;
         return null;
     }
+
+    public static void destroyCanvas(String name){
+        Canvas.AllCanvas.remove(name);
+    }
+
+    public static boolean isContaining(String name){
+        return Canvas.AllCanvas.containsKey(name);
+    }
+
     /*
     public void addEventListener(Event ev){
         // TODO

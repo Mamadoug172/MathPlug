@@ -1,0 +1,13 @@
+name: MathPlug
+version: 0.0.1
+main: io.github.mamadoug172.mathplug.MathPlug
+description: Plugin de canvas
+author: Mamadoug172
+website: https://github.com/Mamadoug172/MathPlug
+api-version: '26.3'
+
+commands:
+    canvas:
+        description: "Commande pour la création du canvas"
+        usage: "/canvas x<int> y<int> z<int> width<int> heigth<int> context['2d']"
+        aliases: [cvs, canvas]

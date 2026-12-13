@@ -1,6 +1,6 @@
 package io.github.mamadoug172.mathplug;
 
-import io.github.mamadoug172.mathplug.commands.Commands;
+import io.github.mamadoug172.mathplug.commands.CommandsReg;
 
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -17,7 +17,7 @@ public final class MathPlug extends JavaPlugin{
     }
 
     public void activateCommands(){
-        Commands cmds = new Commands(this);
+        CommandsReg cmds = new CommandsReg(this);
         cmds.enable();
     }
 }
