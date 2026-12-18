@@ -9,5 +9,9 @@ api-version: '26.3'
 commands:
     canvas:
         description: "Commande pour la création du canvas"
-        usage: "/canvas x<int> y<int> z<int> width<int> heigth<int> context['2d']"
+        usage: "/canvas create x<int> y<int> z<int> width<int> heigth<int> context['2d']"
         aliases: [cvs, canvas]
+    context:
+        description: "Permet de manipuler le context"
+        usage: "/context ..."
+        aliases: [context, ctx]

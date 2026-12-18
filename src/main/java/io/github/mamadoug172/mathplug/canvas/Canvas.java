@@ -104,6 +104,81 @@ public class Canvas{
     public static boolean isContaining(String name){
         return Canvas.AllCanvas.containsKey(name);
     }
+    
+    public static String listCanvas(){
+        StringBuilder list = new StringBuilder();
+        
+        for (Canvas cvs : Canvas.AllCanvas.values()){
+            list.append(cvs.getName());
+            list.append(" -> {\n");
+
+            list.append("   X = ");
+            list.append(cvs.getX());
+            list.append('\n');
+
+            list.append("   Y = ");
+            list.append(cvs.getY());
+            list.append('\n');
+
+            list.append("   Z = ");
+            list.append(cvs.getZ());
+            list.append('\n');
+
+            list.append("   Width = ");
+            list.append(cvs.getWidth());
+            list.append('\n');
+
+            list.append("   Height = ");
+            list.append(cvs.getHeight());
+            list.append('\n');
+
+            list.append("   Context = ");
+            list.append(cvs.getContext());
+            list.append("\n}\n");
+        }
+
+        return list.toString();
+    }
+
+    public static String listCanvas(String name){
+
+        if (!Canvas.isContaining(name)){
+            return "";
+        }
+
+        StringBuilder list = new StringBuilder();
+
+        Canvas cvs = Canvas.AllCanvas.get(name);
+
+        list.append(cvs.getName());
+        list.append(" -> {\n");
+
+        list.append("   X = ");
+        list.append(cvs.getX());
+        list.append('\n');
+
+        list.append("   Y = ");
+        list.append(cvs.getY());
+        list.append('\n');
+
+        list.append("   Z = ");
+        list.append(cvs.getZ());
+        list.append('\n');
+
+        list.append("   Width = ");
+        list.append(cvs.getWidth());
+        list.append('\n');
+
+        list.append("   Height = ");
+        list.append(cvs.getHeight());
+        list.append('\n');
+
+        list.append("   Context = ");
+        list.append(cvs.getContext());
+        list.append("\n}\n");
+
+        return list.toString();
+    }
 
     /*
     public void addEventListener(Event ev){

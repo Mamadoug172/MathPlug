@@ -20,9 +20,11 @@ public class CommandsReg{
         final LifecycleEventManager<Plugin> lifecycleManager = plugin.getLifecycleManager();
         
         LiteralArgumentBuilder<CommandSourceStack> canvas = CreateCanvas.canvasCmd(); 
+        LiteralArgumentBuilder<CommandSourceStack> context = UseContext.contextCmd(); 
 
         lifecycleManager.registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             event.registrar().register(canvas.build());
+            event.registrar().register(context.build());
         });
     }
 }

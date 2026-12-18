@@ -17,14 +17,23 @@ import org.bukkit.entity.Player;
 public final class CreateCanvas {
     public static LiteralArgumentBuilder<CommandSourceStack> canvasCmd(){
 
-        //1st child of root
-        LiteralArgumentBuilder<CommandSourceStack> create = Commands.literal("create");
-        LiteralArgumentBuilder<CommandSourceStack> delete = Commands.literal("delete");
-
         // Root
         LiteralArgumentBuilder<CommandSourceStack> canvas = Commands.literal("canvas");
 
-        // building create
+        // building canvas
+        canvas.then(CreateCanvas.createCanvas());
+        canvas.then(CreateCanvas.deleteCanvas());
+        canvas.then(CreateCanvas.listCanvas());
+        
+        // building context
+        canvas.then(CreateCanvas.context());
+
+        return canvas;
+    }
+
+    public static LiteralArgumentBuilder<CommandSourceStack> createCanvas(){
+        LiteralArgumentBuilder<CommandSourceStack> create = Commands.literal("create");
+
         create.then(Commands.argument("name", StringArgumentType.word())
             .then(Commands.argument("x", IntegerArgumentType.integer())
             .then(Commands.argument("y", IntegerArgumentType.integer())
@@ -76,11 +85,124 @@ public final class CreateCanvas {
             })
             )))))));
 
+        return create;
+    }
 
-        // building
-        canvas.then(create);
-        canvas.then(delete);
+    public static LiteralArgumentBuilder<CommandSourceStack> deleteCanvas(){
+        LiteralArgumentBuilder<CommandSourceStack> delete = Commands.literal("delete");
 
-        return canvas;
+        delete.then(
+            Commands.argument("name", StringArgumentType.word())
+                .executes(ctx -> {
+                    String name = ctx.getArgument("name", String.class);
+
+                    if (Canvas.isContaining(name)){
+                        Canvas.destroyCanvas(name);
+                    }
+
+                    return 1;
+            })
+        );
+
+        return delete;
+    }
+
+    public static LiteralArgumentBuilder<CommandSourceStack> listCanvas(){
+        LiteralArgumentBuilder<CommandSourceStack> list = Commands.literal("list");
+
+        list.executes(ctx -> {
+            CommandSender sender = ctx.getSource().getSender();
+
+            String lCvs = Canvas.listCanvas();
+            
+            if (lCvs.isEmpty()){
+                sender.sendRichMessage("<red>Aucun canvas !");
+            }else{
+                sender.sendRichMessage(lCvs);
+            }
+            return 1;
+        });
+
+        list.then(
+            Commands.argument("name", StringArgumentType.word())
+                .executes(ctx -> {
+                    String name = ctx.getArgument("name" , String.class);
+                    CommandSender sender = ctx.getSource().getSender();
+
+                    String lCvs = Canvas.listCanvas(name);
+
+                    if (lCvs.isEmpty()){
+                        sender.sendRichMessage("<red>Aucun canvas !");
+                    }else{
+                        sender.sendRichMessage(lCvs);
+                    }
+                    return 1;
+                }));
+
+        return list;
+    }
+
+    public static LiteralArgumentBuilder<CommandSourceStack> context(){
+        LiteralArgumentBuilder<CommandSourceStack> context = Commands.literal("context");
+        
+        LiteralArgumentBuilder<CommandSourceStack> use = Commands.literal("use");
+        LiteralArgumentBuilder<CommandSourceStack> unuse = Commands.literal("unuse");
+
+
+        use.then(Commands.argument("name", StringArgumentType.word())
+            .executes(ctx -> {
+                String name = ctx.getArgument("name" , String.class);
+                CommandSender sender = ctx.getSource().getSender();
+
+                if (!Canvas.isContaining(name)){
+                    sender.sendRichMessage("<red>Canvas non existant !");
+                    return 0;
+                }
+
+                Player player; 
+
+                try {
+                    player = ctx.getSource().getPlayerOrThrow(); 
+                } catch (Exception e){
+                    return 0;
+                }
+               
+                if (!Context.inUseContext(player.getUniqueId())){
+                    Context.addUseContext(player.getUniqueId(), Canvas.getContext(name));
+                    sender.sendRichMessage("<green>Vous utilisez le context du canvas <name> !", Placeholder.unparsed("name", name));
+                }else {
+                    sender.sendRichMessage("<yellow>Vous utilisez déjà un context !");
+                }
+
+                return 1;
+
+            }));
+
+        unuse.executes(ctx -> {
+                CommandSender sender = ctx.getSource().getSender();
+                Player player; 
+
+                try {
+                    player = ctx.getSource().getPlayerOrThrow(); 
+                } catch (Exception e){
+                    return 0;
+                }
+
+                if (Context.inUseContext(player.getUniqueId())){
+                    Context.removeUseContext(player.getUniqueId());
+                    sender.sendRichMessage("<green>Vous arrêtez d'utiliser le context du canvas !");
+                }else{
+                    sender.sendRichMessage("<yellow>Vous utilisez déjà aucun context !");
+                }
+
+                return 1;
+
+            });
+
+
+        context.then(use);
+        context.then(unuse);
+
+        return context;
     }
 }
