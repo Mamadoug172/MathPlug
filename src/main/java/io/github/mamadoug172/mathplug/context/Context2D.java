@@ -1,13 +1,15 @@
 package io.github.mamadoug172.mathplug.context;
 
-import org.bukkit.Bukkit;
-import org.bukkit.Material;
+import java.util.ArrayList;
+
 import org.bukkit.World;
 import org.bukkit.block.Block;
-import org.bukkit.block.*;
+import org.bukkit.block.BlockType;
 
+import io.github.mamadoug172.mathplug.path.Path;
+import io.github.mamadoug172.mathplug.path.PathCommand;
+import io.github.mamadoug172.mathplug.path.PathType;
 import io.github.mamadoug172.mathplug.pencil.Pencil;
-import io.github.mamadoug172.mathplug.path.*;
 
 public class Context2D extends Context{
 
@@ -34,12 +36,16 @@ public class Context2D extends Context{
         this.path = new Path();
         this.world = world;
 
-        this.currentX = 0; // relative position (0, 0) correspond to the bottom left corner
-        this.currentY = 0;
+        this.currentX = x; // relative position (0, 0) correspond to the bottom left corner
+        this.currentY = y;
     }
     
     public void addPathCommand(PathCommand path){
         this.path.addPathCommand(path);
+    }
+    
+    public ArrayList<PathCommand> getPathCommand(){
+        return this.path.getPathCommand();
     }
 
     public void clear(){
@@ -81,6 +87,7 @@ public class Context2D extends Context{
     }
 
     private void lineTo(int x, int y){
+        /*
         float variation = (y-this.currentY)/(float) (x-this.currentX);
         float b = (float) y - variation*x;
         
@@ -91,7 +98,10 @@ public class Context2D extends Context{
             paint(this.currentX, this.currentY);
             this.currentX += 1;
         }
-        
+        */
+
+        paint(this.currentX, this.currentY);
+        System.out.printf("currentX = %d, currentY = %d, z == %d\n", this.currentX, this.currentY, this.z);
     }
 
     private void paint(int x, int y){

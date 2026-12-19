@@ -5,12 +5,11 @@ import java.util.UUID;
 
 public abstract class Context{
 
-    private static HashMap<UUID, Context> useContext;
+    private static HashMap<UUID, Context> useContext = new HashMap<>();
     private String type;
 
     public Context(String type){
         this.type = type;
-        useContext = new HashMap<>();
     }
 
     public String getStr(){
@@ -31,5 +30,9 @@ public abstract class Context{
 
     public static boolean inUseContext(UUID uuid){
         return Context.useContext.containsKey(uuid);
+    }
+
+    public static Context2D getContext(UUID uuid){
+        return (Context2D) Context.useContext.get(uuid);
     }
 }

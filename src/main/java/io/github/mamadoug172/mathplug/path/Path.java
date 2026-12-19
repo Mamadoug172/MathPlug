@@ -18,6 +18,10 @@ public class Path{
         return this.paths.size();
     }
 
+    public ArrayList<PathCommand> getPathCommand(){
+        return this.paths;
+    }
+
     public PathCommand get(int i){
         return this.paths.get(i);
     }
