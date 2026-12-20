@@ -5,6 +5,7 @@ import org.bukkit.World;
 import io.github.mamadoug172.mathplug.context.*;
 import io.github.mamadoug172.mathplug.pencil.Pencil;
 import java.util.HashMap;
+import java.util.Set;
 
 public class Canvas{
     
@@ -179,6 +180,10 @@ public class Canvas{
         list.append("\n}\n");
 
         return list.toString();
+    }
+
+    public static Set<String> getNames(){
+        return Canvas.AllCanvas.keySet();
     }
 
     /*

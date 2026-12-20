@@ -39,6 +39,22 @@ public class Context2D extends Context{
         this.currentX = x; // relative position (0, 0) correspond to the bottom left corner
         this.currentY = y;
     }
+
+    public int getLocalX(int x){
+        int localX = x - this.x;
+        if (localX < 0 || localX >= this.width){
+            return -1;
+        }
+        return localX;
+    }
+
+    public int getLocalY(int y){
+        int localY = y - this.y;
+        if (localY < 0 || localY >= this.height){
+            return -1;
+        }
+        return localY;
+    }
     
     public void addPathCommand(PathCommand path){
         this.path.addPathCommand(path);

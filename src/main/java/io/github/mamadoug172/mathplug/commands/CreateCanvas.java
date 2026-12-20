@@ -1,18 +1,21 @@
 package io.github.mamadoug172.mathplug.commands;
 
-import io.github.mamadoug172.mathplug.canvas.Canvas;
-import io.github.mamadoug172.mathplug.context.Context;
+import java.util.Locale;
+import java.util.Set;
 
+import org.bukkit.block.Block;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
+import io.github.mamadoug172.mathplug.canvas.Canvas;
+import io.github.mamadoug172.mathplug.context.Context;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.entity.Player;
 
 public final class CreateCanvas {
     public static LiteralArgumentBuilder<CommandSourceStack> canvasCmd(){
@@ -36,11 +39,46 @@ public final class CreateCanvas {
 
         create.then(Commands.argument("name", StringArgumentType.word())
             .then(Commands.argument("x", IntegerArgumentType.integer())
+            .suggests((ctx, builder) -> {
+                try {
+                    Player player = ctx.getSource().getPlayerOrThrow();
+                    Block block = player.getTargetBlockExact(10);
+                    builder.suggest(block.getX());
+                }catch (Exception e){
+                    return builder.buildFuture();
+                }
+                return builder.buildFuture(); 
+            })
             .then(Commands.argument("y", IntegerArgumentType.integer())
+            .suggests((ctx, builder) -> {
+                try {
+                    Player player = ctx.getSource().getPlayerOrThrow();
+                    Block block = player.getTargetBlockExact(10);
+                    builder.suggest(block.getY());
+                }catch (Exception e){
+                    return builder.buildFuture();
+                }
+                return builder.buildFuture(); 
+            })
+            
             .then(Commands.argument("z", IntegerArgumentType.integer())
+            .suggests((ctx, builder) -> {
+                try {
+                    Player player = ctx.getSource().getPlayerOrThrow();
+                    Block block = player.getTargetBlockExact(10);
+                    builder.suggest(block.getZ());
+                }catch (Exception e){
+                    return builder.buildFuture();
+                }
+                return builder.buildFuture(); 
+            })
             .then(Commands.argument("width", IntegerArgumentType.integer(1,100))
             .then(Commands.argument("height", IntegerArgumentType.integer(1,100))
             .then(Commands.argument("context", StringArgumentType.word())
+            .suggests((ctx, builder) -> {
+                builder.suggest("2d");
+                return builder.buildFuture(); 
+            })
             .executes(ctx -> {
                 String name = ctx.getArgument("name", String.class);
                 int x = ctx.getArgument("x", int.class);
@@ -93,6 +131,16 @@ public final class CreateCanvas {
 
         delete.then(
             Commands.argument("name", StringArgumentType.word())
+                .suggests((ctx, builder) -> {
+
+                    Set<String> names = Canvas.getNames();
+
+                    names.stream()
+                        .filter(entry -> entry.toLowerCase(Locale.ROOT).startsWith(builder.getRemainingLowerCase()))
+                        .forEach((left) -> builder.suggest(left));
+
+                    return builder.buildFuture(); 
+                })
                 .executes(ctx -> {
                     String name = ctx.getArgument("name", String.class);
 
@@ -125,6 +173,16 @@ public final class CreateCanvas {
 
         list.then(
             Commands.argument("name", StringArgumentType.word())
+                .suggests((ctx, builder) -> {
+
+                    Set<String> names = Canvas.getNames();
+
+                    names.stream()
+                        .filter(entry -> entry.toLowerCase(Locale.ROOT).startsWith(builder.getRemainingLowerCase()))
+                        .forEach((left) -> builder.suggest(left));
+
+                    return builder.buildFuture(); 
+                })
                 .executes(ctx -> {
                     String name = ctx.getArgument("name" , String.class);
                     CommandSender sender = ctx.getSource().getSender();
@@ -150,6 +208,16 @@ public final class CreateCanvas {
 
 
         use.then(Commands.argument("name", StringArgumentType.word())
+                .suggests((ctx, builder) -> {
+
+                    Set<String> names = Canvas.getNames();
+
+                    names.stream()
+                        .filter(entry -> entry.toLowerCase(Locale.ROOT).startsWith(builder.getRemainingLowerCase()))
+                        .forEach((left) -> builder.suggest(left));
+
+                    return builder.buildFuture(); 
+                })
             .executes(ctx -> {
                 String name = ctx.getArgument("name" , String.class);
                 CommandSender sender = ctx.getSource().getSender();
