@@ -21,8 +21,7 @@ public class Context2D extends Context{
     private Pencil pencil;
     private Path path;
 
-    private int currentX;
-    private int currentY;
+    private Point2D currentPos;
     private World world;
 
     public Context2D(int x, int y, int z, int width, int height, Pencil pencil, World world){
@@ -36,24 +35,86 @@ public class Context2D extends Context{
         this.path = new Path();
         this.world = world;
 
-        this.currentX = x; // relative position (0, 0) correspond to the bottom left corner
-        this.currentY = y;
+        this.currentPos = new Point2D(this, 0, 0); // relative position (0, 0) correspond to the bottom left corner
     }
 
-    public int getLocalX(int x){
+    public int getX(){
+        return this.x;
+    }
+
+    public int getY(){
+        return this.y;
+    }
+
+    public int getZ(){
+        return this.z;
+    }
+
+    public int getWidth(){
+        return this.width;
+    }
+
+    public int getHeight(){
+        return this.height;
+    }
+
+    public Point2D getCurrentPos(){
+        return this.currentPos;
+    }
+
+    public void removeLastPathCmd(){
+        this.path.pop();
+    }
+
+    public int getLocalX(int x){ // par défaut on met la limite
         int localX = x - this.x;
-        if (localX < 0 || localX >= this.width){
+
+        if (localX < 0 || localX >= this.height){
             return -1;
         }
+
+        return localX;
+    }
+
+    public int getLocalX(int x, boolean limit){
+        int localX = x - this.x;
+
+        if (limit){
+            if (localX < 0 || localX >= this.width){
+                return -1;
+            }
+        }
+
         return localX;
     }
 
     public int getLocalY(int y){
         int localY = y - this.y;
+
         if (localY < 0 || localY >= this.height){
             return -1;
         }
+
         return localY;
+    }
+
+    public int getLocalY(int y, boolean limit){
+        int localY = y - this.y;
+
+        if (limit){
+            if (localY < 0 || localY >= this.width){
+                return -1;
+            }
+        }
+        return localY;
+    }
+
+    public int getGlobalX(int x){
+        return this.x + x;
+    }
+
+    public int getGlobalY(int y){
+        return this.y + y;
     }
     
     public void addPathCommand(PathCommand path){
@@ -98,26 +159,31 @@ public class Context2D extends Context{
     }
 
     private void moveTo(int x, int y){
-        this.currentX = x;
-        this.currentY = y;
+        this.currentPos.setLocalCoord(x, y);
     }
 
     private void lineTo(int x, int y){
-        /*
-        float variation = (y-this.currentY)/(float) (x-this.currentX);
+        
+        x = this.getGlobalX(x);
+        y = this.getGlobalY(y);
+
+        int currentX = this.currentPos.getGlobalX();
+        int currentY = this.currentPos.getGlobalY();
+
+        float variation = (y-currentY)/(float) (x-currentX);
         float b = (float) y - variation*x;
         
-        // int l = Math.sqrt(Math.power(Math.abs(y-this.currentY),2)+Math.power(Math.abs(x-this.currentX),2));
-        
-        while (this.currentY != y){
-            this.currentY = Math.round((float) this.currentX*variation + b);
-            paint(this.currentX, this.currentY);
-            this.currentX += 1;
+        while (currentY != y || currentX != x){
+            currentY = Math.round((float) currentX*variation + b);
+            paint(currentX, currentY);
+            currentX += 1; 
         }
-        */
 
-        paint(this.currentX, this.currentY);
-        System.out.printf("currentX = %d, currentY = %d, z == %d\n", this.currentX, this.currentY, this.z);
+        paint(currentX, currentY);
+        this.currentPos.setGlobalX(currentX);
+        this.currentPos.setGlobalY(currentY);
+        
+        // debug : System.out.printf("currentX = %d, currentY = %d, z == %d\n", this.currentX, this.currentY, this.z);
     }
 
     private void paint(int x, int y){

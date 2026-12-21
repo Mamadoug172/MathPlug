@@ -26,6 +26,10 @@ public class Path{
         return this.paths.get(i);
     }
 
+    public void pop(){
+        this.paths.removeLast();
+    }
+
     public void clear(){
         this.paths.clear();
     }

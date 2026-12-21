@@ -38,6 +38,7 @@ public class UseContext{
         LiteralArgumentBuilder<CommandSourceStack> add = Commands.literal("add");
         LiteralArgumentBuilder<CommandSourceStack> clear = Commands.literal("clear");
         LiteralArgumentBuilder<CommandSourceStack> list = Commands.literal("list");
+        LiteralArgumentBuilder<CommandSourceStack> undo = Commands.literal("undo");
 
         clear.executes(ctx -> {
             
@@ -49,6 +50,20 @@ public class UseContext{
             Context2D ctx2d = Context.getContext(player.getUniqueId());
             ctx2d.clear();
 
+            return 1;
+        });
+
+        undo.executes(ctx -> {
+            
+            if (!UseContext.sendErrorPlayerCtx(ctx)){
+                return 0;
+            }
+            
+            Player player = ctx.getSource().getPlayerOrThrow();
+            Context2D ctx2d = Context.getContext(player.getUniqueId());
+            
+            ctx2d.removeLastPathCmd(); 
+            
             return 1;
         });
 
@@ -152,6 +167,7 @@ public class UseContext{
 
         path.then(add);
         path.then(clear);
+        path.then(undo);
         path.then(list);
 
         return path;
