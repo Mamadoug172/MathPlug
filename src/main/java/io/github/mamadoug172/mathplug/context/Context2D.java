@@ -162,7 +162,293 @@ public class Context2D extends Context{
         this.currentPos.setLocalCoord(x, y);
     }
 
+    // algorithme de Bresenham ligne dans toutes les directions
     private void lineTo(int x, int y){
+        int x2 = this.getGlobalX(x);
+        int y2 = this.getGlobalY(y); 
+
+        int x1 = this.currentPos.getGlobalX();
+        int y1 = this.currentPos.getGlobalY();
+
+        int dx = x2 - x1;
+        int dy = y2 - y1; 
+
+        if (dx != 0){
+            if (dx > 0){
+                if (dy != 0){
+                    if (dy > 0){
+                        // 1er quadrant
+                        if (dx >= dy){
+                            line1QHori(x1, y1, x2, y2, dy, dx);
+                        }else{
+                            line1QVert(x1, y1, x2, y2, dy, dx);
+                        }
+                    }else{
+                        // 4eme quadrant
+                        if (dx >= -dy){
+                            line4QHori(x1, y1, x2, y2, dy, dx);
+                        }else{
+                            line4QVert(x1, y1, x2, y2, dy, dx);
+                        }
+                    }
+                }else{
+                    // vecteur horizontal vers la droite
+                    lineHori(x1, x2, y1);
+                }
+            }else {
+                if (dy != 0){
+                    if (dy > 0){
+                        // 2nd quadrant
+                        if (-dx >= dy){
+                            line2QHori(x1, y1, x2, y2, dy, dx);
+                        }else{
+                            line2QVert(x1, y1, x2, y2, dy, dx);
+                        }
+                    }else{
+                        // 3eme quadrant
+                        if (-dx >= -dy){
+                            line3QHori(x1, y1, x2, y2, dy, dx);
+                        }else{
+                            line3QVert(x1, y1, x2, y2, dy, dx);
+                        }
+                    }
+                }else{
+                    // vecteur horizontal vers la gauche
+                    lineHori(x1, x2, y1);
+                }
+            }
+        }else{
+            if (dy > 0){
+                // vecteur vertical vers le haut (on pourrait factoriser)
+                lineVert(y1, y2, x1);
+            }else {
+                // vecteur vertical vers le bas
+                lineVert(y1, y2, x1);
+            }
+        }
+    }
+    
+    private void lineVert(int y1, int y2, int x){
+        if (y1 <= y2){
+            for (;y1<=y2;y1++){
+                paint(x, y1);
+            }
+        }else{
+            for (;y1>=y2;y1--){
+                paint(x, y1);
+            }
+        }
+
+        this.currentPos.setGlobalY(y2);
+    }
+
+    private void lineHori(int x1, int x2, int y){
+        if (x1 <= x2){
+            for (;x1<=x2;x1++){
+                paint(x1, y);
+            }
+        }else{
+            for (;x1>=x2;x1--){
+                paint(x1, y);
+            }
+        }
+
+        this.currentPos.setGlobalX(x2);
+    }
+
+    private void line3QHori(int x1, int y1, int x2, int y2, int dy, int dx){
+        
+        int e = dx;
+        int errR = (-dy)*2; // dy < 0 ici
+        int errU = dx*2; // dx < 0
+
+        int yCurr = y1;
+        int xCurr = x1;
+
+        for (;xCurr>=x2;xCurr--){
+            paint(xCurr, yCurr);
+
+            e += errR;
+
+            if (e >= 0){
+                yCurr--;
+                e += errU;
+            }
+        }
+
+        this.currentPos.setGlobalX(x2);
+        this.currentPos.setGlobalY(y2);
+    }
+
+    private void line3QVert(int x1, int y1, int x2, int y2, int dy, int dx){
+        
+        int e = dy;
+        int errR = dy*2; // dy < 0 ici
+        int errU = -dx*2; // dx < 0
+
+        int yCurr = y1;
+        int xCurr = x1;
+
+        for (;yCurr>=y2;yCurr--){
+            paint(xCurr, yCurr);
+
+            e += errU;
+
+            if (e >= 0){
+                xCurr--;
+                e += errR;
+            }
+        }
+
+        this.currentPos.setGlobalX(x2);
+        this.currentPos.setGlobalY(y2);
+    }
+
+    private void line4QHori(int x1, int y1, int x2, int y2, int dy, int dx){
+        
+        int e = -dx;
+        int errR = (-dy)*2; // dy < 0 ici
+        int errU = -dx*2;
+
+        int yCurr = y1;
+        int xCurr = x1;
+
+        for (;xCurr<=x2;xCurr++){
+            paint(xCurr, yCurr);
+
+            e += errR;
+
+            if (e >= 0){
+                yCurr--;
+                e += errU;
+            }
+        }
+
+        this.currentPos.setGlobalX(x2);
+        this.currentPos.setGlobalY(y2);
+    }
+
+    private void line4QVert(int x1, int y1, int x2, int y2, int dy, int dx){
+        
+        int e = dy;
+        int errR = dy*2; // dy < 0 ici
+        int errU = dx*2;
+
+        int yCurr = y1;
+        int xCurr = x1;
+
+        for (;yCurr>=y2;yCurr--){
+            paint(xCurr, yCurr);
+
+            e += errU;
+
+            if (e >= 0){
+                xCurr++;
+                e += errR;
+            }
+        }
+
+        this.currentPos.setGlobalX(x2);
+        this.currentPos.setGlobalY(y2);
+    }
+
+    private void line2QVert(int x1, int y1, int x2, int y2, int dy, int dx){
+        
+        int e = -dy;
+        int errR = (-dy)*2;
+        int errU = (-dx)*2; // dx < 0
+
+        int yCurr = y1;
+        int xCurr = x1;
+
+        for (;yCurr<=y2;yCurr++){
+            paint(xCurr, yCurr);
+
+            e += errU;
+
+            if (e >= 0){
+                xCurr--;
+                e += errR;
+            }
+        }
+
+        this.currentPos.setGlobalX(x2);
+        this.currentPos.setGlobalY(y2);
+    }
+
+    private void line2QHori(int x1, int y1, int x2, int y2, int dy, int dx){
+        
+        int e = dx; // dx < 0
+        int errR = dy*2;
+        int errU = dx*2;
+
+        int yCurr = y1;
+        int xCurr = x1;
+
+        for (;xCurr>=x2;xCurr--){
+            paint(xCurr, yCurr);
+
+            e += errR;
+
+            if (e >= 0){
+                yCurr++;
+                e += errU;
+            }
+        }
+
+        this.currentPos.setGlobalX(x2);
+        this.currentPos.setGlobalY(y2);
+    }
+
+    private void line1QVert(int x1, int y1, int x2, int y2, int dy, int dx){
+        
+        int e = -dy;
+        int errR = -dy*2;
+        int errU = dx*2;
+
+        int yCurr = y1;
+        int xCurr = x1;
+
+        for (;yCurr<=y2;yCurr++){
+            paint(xCurr, yCurr);
+
+            e += errU;
+
+            if (e >= 0){
+                xCurr++;
+                e += errR;
+            }
+        }
+
+        this.currentPos.setGlobalX(x2);
+        this.currentPos.setGlobalY(y2);
+    }
+
+    private void line1QHori(int x1, int y1, int x2, int y2, int dy, int dx){
+        
+        int e = -dx;
+        int errR = dy*2;
+        int errU = -dx*2;
+
+        int yCurr = y1;
+        int xCurr = x1;
+
+        for (;xCurr<=x2;xCurr++){
+            paint(xCurr, yCurr);
+
+            e += errR;
+
+            if (e >= 0){
+                yCurr++;
+                e += errU;
+            }
+        }
+
+        this.currentPos.setGlobalX(x2);
+        this.currentPos.setGlobalY(y2);
+    }
+
+    /*private void lineTo(int x, int y){
         
         x = this.getGlobalX(x);
         y = this.getGlobalY(y);
@@ -184,7 +470,7 @@ public class Context2D extends Context{
         this.currentPos.setGlobalY(currentY);
         
         // debug : System.out.printf("currentX = %d, currentY = %d, z == %d\n", this.currentX, this.currentY, this.z);
-    }
+    }*/
 
     private void paint(int x, int y){
         if (world != null){
